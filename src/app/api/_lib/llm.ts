@@ -1,6 +1,7 @@
+import type { ClauseChange, DraftClause, RuleKey } from "@/lib/hardeningLoop";
 import type { AgentTraceStep, AttackScenario, ContractRules, PerspectiveMode } from "@/types/deal";
 
-const LLM_TIMEOUT_MS = 20_000;
+const LLM_TIMEOUT_MS = 30_000;
 
 export function hasLlmKey(): boolean {
   return Boolean(process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY);
@@ -195,4 +196,41 @@ export function parseFullRules(raw: unknown): ContractRules | null {
     integrationCostCap: p.integrationCostCap,
     allowUnilateralSetOff: p.allowUnilateralSetOff,
   };
+}
+
+/** Returns `current` with each clause's text replaced where the model supplied a non-empty rewrite for that id. */
+export function parseClauses(raw: unknown, current: DraftClause[]): DraftClause[] {
+  const items = Array.isArray(raw) ? raw.filter(isRecord) : [];
+  return current.map((clause) => {
+    const text = str(items.find((item) => String(item.id) === clause.id)?.text);
+    return text ? { ...clause, text } : clause;
+  });
+}
+
+export function parseDraftClauses(raw: unknown): DraftClause[] {
+  if (!Array.isArray(raw)) return [];
+  const out: DraftClause[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    const id = str(item.id);
+    const text = str(item.text);
+    if (id && text && !out.some((c) => c.id === id)) out.push({ id, title: str(item.title) ?? "Clause", text });
+  }
+  return out;
+}
+
+export function parseChanges(raw: unknown): ClauseChange[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ClauseChange[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    const clauseId = str(item.clauseId);
+    const summary = str(item.summary);
+    if (clauseId && summary) out.push({ clauseId, summary, rationale: str(item.rationale) ?? "" });
+  }
+  return out;
+}
+
+export function parseRuleKeys(raw: unknown): RuleKey[] {
+  return Array.isArray(raw) ? RULE_KEYS.filter((key) => raw.includes(key)) : [];
 }

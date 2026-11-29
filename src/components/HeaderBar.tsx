@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import type { ExecutionMode, PerspectiveMode } from "@/types/deal";
 
 interface HeaderBarProps {
-  perspective: PerspectiveMode;
-  onPerspectiveChange: (perspective: PerspectiveMode) => void;
+  /** The perspective switch is shown only when both perspective props are passed. */
+  perspective?: PerspectiveMode;
+  onPerspectiveChange?: (perspective: PerspectiveMode) => void;
   mode: ExecutionMode;
   onModeChange: (mode: ExecutionMode) => void;
   onReset: () => void;
@@ -71,21 +72,23 @@ export default function HeaderBar({
         <div className="flex flex-col gap-0.5">
           <h1 className="text-base font-semibold tracking-tight">Earnout Red Team</h1>
           <span className="w-fit rounded-sm border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-widest text-slate-400">
-            Adversarial M&amp;A Simulator
+            Sell-Side Earnout Stress Test
           </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Segmented<PerspectiveMode>
-          label="Perspective"
-          value={perspective}
-          onChange={onPerspectiveChange}
-          options={[
-            { value: "sell-side", label: "Sell-Side Advisor", icon: <Briefcase className="h-3.5 w-3.5" aria-hidden /> },
-            { value: "buy-side", label: "Buy-Side Acquirer", icon: <Building className="h-3.5 w-3.5" aria-hidden /> },
-          ]}
-        />
+        {perspective && onPerspectiveChange && (
+          <Segmented<PerspectiveMode>
+            label="Perspective"
+            value={perspective}
+            onChange={onPerspectiveChange}
+            options={[
+              { value: "sell-side", label: "Sell-Side Advisor", icon: <Briefcase className="h-3.5 w-3.5" aria-hidden /> },
+              { value: "buy-side", label: "Buy-Side Acquirer", icon: <Building className="h-3.5 w-3.5" aria-hidden /> },
+            ]}
+          />
+        )}
         <Segmented<ExecutionMode>
           label="Execution mode"
           value={mode}

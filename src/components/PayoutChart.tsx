@@ -17,6 +17,8 @@ interface PayoutChartProps {
   v1Summary: SimulationSummary | null;
   v2Summary: SimulationSummary | null;
   round: 0 | 1 | 2;
+  /** Legend label for the redlined series, e.g. "Round 3 · Redlined (V3)". */
+  currentLabel?: string;
 }
 
 interface ChartRow {
@@ -73,7 +75,12 @@ function buildRows(v1: SimulationSummary | null, v2: SimulationSummary | null): 
   return rows;
 }
 
-export default function PayoutChart({ v1Summary, v2Summary, round }: PayoutChartProps) {
+export default function PayoutChart({
+  v1Summary,
+  v2Summary,
+  round,
+  currentLabel = "Round 2 · Patched (V2)",
+}: PayoutChartProps) {
   const showV2 = round === 2 && v2Summary !== null;
   const data = buildRows(v1Summary, showV2 ? v2Summary : null);
   const chartHeight = Math.max(260, data.length * (showV2 ? 56 : 44));
@@ -88,7 +95,7 @@ export default function PayoutChart({ v1Summary, v2Summary, round }: PayoutChart
           </h3>
         </div>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
-          {round === 0 ? "Not run" : round === 1 ? "Round 1 · Unpatched" : "Round 2 · Patched"}
+          {round === 0 ? "Not run" : round === 1 ? "Round 1 · Unpatched" : currentLabel}
         </span>
       </div>
 
@@ -137,7 +144,7 @@ export default function PayoutChart({ v1Summary, v2Summary, round }: PayoutChart
               {showV2 && (
                 <Bar
                   dataKey="v2"
-                  name="Round 2 · Patched (V2)"
+                  name={currentLabel}
                   fill={V2_COLOR}
                   radius={[0, 4, 4, 0]}
                 />

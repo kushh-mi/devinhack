@@ -7,6 +7,8 @@ interface KpiStripProps {
   v1Summary: SimulationSummary | null;
   currentSummary: SimulationSummary | null;
   hardenedCount: number;
+  /** Version of the current draft, e.g. "V3". */
+  draftLabel?: string;
 }
 
 type Tone = "neutral" | "danger" | "warning" | "success";
@@ -49,7 +51,7 @@ function KpiCard({
   );
 }
 
-export default function KpiStrip({ round, v1Summary, currentSummary, hardenedCount }: KpiStripProps) {
+export default function KpiStrip({ round, v1Summary, currentSummary, hardenedCount, draftLabel = "V2" }: KpiStripProps) {
   const summary = currentSummary ?? v1Summary;
   const baseline = summary?.baselinePayout ?? 500_000;
   const tested = round > 0 && summary !== null;
@@ -79,7 +81,7 @@ export default function KpiStrip({ round, v1Summary, currentSummary, hardenedCou
       <KpiCard
         label="Worst-Case Payout Exposure"
         value={worstCase === null ? "—" : gbp.format(worstCase)}
-        caption={!tested ? "Run the red team to stress-test" : hardenedRound ? "Under redlined contract (V2)" : "Under original contract (V1)"}
+        caption={!tested ? "Run the red team to stress-test" : hardenedRound ? `Under redlined contract (${draftLabel})` : "Under original contract (V1)"}
         tone={worstTone}
         icon={
           worstTone === "success" ? (
@@ -92,7 +94,7 @@ export default function KpiStrip({ round, v1Summary, currentSummary, hardenedCou
       <KpiCard
         label="Value Protected by Redlines"
         value={protectedValue > 0 ? `+${gbp.format(protectedValue)}` : gbp.format(0)}
-        caption={hardenedRound ? "Worst-case uplift vs V1" : "Deploy Blue Team patches in Round 2"}
+        caption={hardenedRound ? "Worst-case uplift vs V1" : "Run the Blue Team redline to protect value"}
         tone={protectedValue > 0 ? "success" : "neutral"}
         icon={<ShieldCheck className="h-4 w-4" aria-hidden />}
       />
