@@ -14,6 +14,8 @@ interface ContractViewerProps {
   onCustomClauseChange: (text: string) => void;
   onRunRound1: () => void;
   isLoading: boolean;
+  /** Version of the draft on screen, e.g. "V3". Defaults to V1 / V2 by round. */
+  draftLabel?: string;
 }
 
 type Tab = "schedule" | "custom";
@@ -103,7 +105,7 @@ function ClauseCard({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const showRedline = round === 2 && status !== "unpatched";
+  const showRedline = round === 2 && clause.v2AddedText !== clause.v1Text;
   const vulnerable = round >= 1 && status !== "patched";
   const surface = vulnerable
     ? status === "partial"
@@ -162,6 +164,7 @@ export default function ContractViewer({
   onCustomClauseChange,
   onRunRound1,
   isLoading,
+  draftLabel,
 }: ContractViewerProps) {
   const [tab, setTab] = useState<Tab>("schedule");
   const ctaDisabled = isLoading || (tab === "custom" && customClauseText.trim().length === 0);
@@ -195,7 +198,7 @@ export default function ContractViewer({
           })}
         </div>
         <span className="pb-2 text-[10px] font-medium uppercase tracking-widest text-zinc-400">
-          Schedule 4: Earnout Consideration {round === 2 ? "(Redlined V2)" : "(Draft V1)"}
+          Schedule 4: Earnout Consideration {round === 2 ? `(Redlined ${draftLabel ?? "V2"})` : "(Draft V1)"}
         </span>
       </div>
 

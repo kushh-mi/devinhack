@@ -18,7 +18,8 @@ interface AttackCardsProps {
   activeRules: ContractRules;
   round: 0 | 1 | 2;
   onTogglePatch: (patchId: keyof ContractRules) => void;
-  onDeployAllPatches: () => void;
+  /** Omit to hide the deploy button (the hardening timeline owns the next step). */
+  onDeployAllPatches?: () => void;
   onSelectClause: (clauseId: string) => void;
   isLoading: boolean;
 }
@@ -215,7 +216,7 @@ export default function AttackCards({
         );
       })}
 
-      {round === 1 && (
+      {round === 1 && onDeployAllPatches && (
         <button
           type="button"
           onClick={onDeployAllPatches}
