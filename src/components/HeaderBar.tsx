@@ -63,9 +63,9 @@ export default function HeaderBar({
   exportDisabled = false,
 }: HeaderBarProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-slate-950 px-6 py-3 text-slate-100">
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-[#0F172A] px-6 py-3 text-slate-100">
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-rose-700/90 ring-1 ring-rose-500/40">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#DC2626] ring-1 ring-red-400/40">
           <Swords className="h-5 w-5 text-white" aria-hidden />
         </div>
         <div className="flex flex-col gap-0.5">
